@@ -1,0 +1,17 @@
+REVISI DESAIN MASTER COMPUTER ID
+Tanggal: 15 Desember 2026
+
+Perubahan:
+- Navigasi utama dipindahkan ke bagian atas (horizontal top navigation).
+- Sidebar vertikal diganti dengan header identitas, navigasi utama, status sistem, akun, tema, dan tombol keluar.
+- Tampilan global diarahkan ke gaya profesional: palet netral, aksen biru tua dan merah merek yang lebih terkendali, garis pemisah halus, radius dan bayangan lebih sederhana.
+- Hierarki judul, tombol, tabel, badge status, formulir, panel, dan dialog diseragamkan.
+- Navigasi atas mendukung layar kecil melalui scroll horizontal.
+
+File yang diubah:
+- app/Views/layout/app.php
+- public/assets/css/app.css
+
+Catatan:
+- Controller, model, route, database, aturan bisnis, dan proses transaksi tidak diubah.
+- Mohon uji login Admin/Kasir dan semua menu pada lingkungan lokal sebelum menggantikan salinan kerja.

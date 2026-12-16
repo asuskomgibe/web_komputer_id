@@ -1,0 +1,20 @@
+PEMBARUAN DASHBOARD DAN KASIR/POS — 15 DESEMBER 2026
+
+1. Dashboard Admin
+- Grafik batang omzet tujuh hari diganti menjadi grafik garis tren omzet.
+- Grafik menampilkan tujuh tanggal terakhir berdasarkan zona waktu Asia/Jayapura (WIT).
+- Tanggal tanpa transaksi ditampilkan dengan nilai Rp0 agar rentang tanggal tetap lengkap.
+- Ringkasan total omzet, rata-rata harian, dan hari dengan omzet tertinggi ditambahkan.
+- Hanya transaksi berstatus berhasil yang dihitung; transaksi dibatalkan dikecualikan.
+
+2. Halaman Kasir/POS
+- Katalog menggunakan tiga kolom pada layar desktop lebar (mulai 1450 px).
+- Layar desktop yang lebih kecil tetap menggunakan dua kolom.
+- Kartu produk dipadatkan: area foto, jarak isi, dan tinggi kartu dikurangi.
+- Nama produk tetap dapat tampil dua baris dan tombol detail/tambah keranjang dipertahankan.
+- Tata letak responsif untuk layar kecil tetap dipertahankan.
+
+3. Cakupan perubahan
+- File yang diubah: Dashboard.php, dashboard/index.php, dan assets/css/app.css.
+- Database, skema SQL, autentikasi, hak akses, pembayaran, dan proses transaksi tidak diubah.
+- File .env dan folder vendor dipertahankan dari paket sumber.
