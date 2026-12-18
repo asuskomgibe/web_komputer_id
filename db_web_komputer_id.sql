@@ -1,276 +1,246 @@
--- =============================================================
--- DATABASE : db_web_komputer_id
--- PROJECT  : WEB KOMPUTER - MASTER COMPUTER ID
--- DBMS     : MySQL / MariaDB (InnoDB, utf8mb4)
--- TIMEZONE : Asia/Jayapura (WIT, UTC+09:00)
+CREATE DATABASE  IF NOT EXISTS `db_web_komputer_id` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `db_web_komputer_id`;
+-- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
 --
--- Catatan rancangan:
--- 1. Format no_nota: YYMM-XXXXX (10 karakter), unik.
---    Empat digit pertama mengikuti tahun dan bulan transaksi.
---    Lima digit terakhir dibuat acak oleh aplikasi dan harus unik.
--- 2. kode_barang terdiri dari enam digit dan dapat dibuat manual
---    atau otomatis oleh aplikasi.
--- 3. Kolom diskon sengaja tidak dibuat karena diskon tidak digunakan.
---    Kolom DISKON tetap dicetak kosong pada nota.
--- 4. Harga/nama barang pada detail_transaksi adalah snapshot agar
---    nota lama tidak berubah ketika data produk diperbarui.
--- 5. Pengurangan stok saat transaksi berhasil dan pengembalian stok
---    saat transaksi dibatalkan harus dilakukan aplikasi dalam satu
---    database transaction (BEGIN/COMMIT/ROLLBACK).
--- 6. Hanya Admin yang boleh membatalkan transaksi. Aturan role ini
---    wajib divalidasi pada aplikasi.
--- 7. Produk/pengguna yang memiliki transaksi tidak boleh dihapus
---    permanen; gunakan status_aktif = 0.
--- =============================================================
+-- Host: 127.0.0.1    Database: db_web_komputer_id
+-- ------------------------------------------------------
+-- Server version	8.0.46
 
-CREATE DATABASE IF NOT EXISTS db_web_komputer_id
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
-USE db_web_komputer_id;
+--
+-- Table structure for table `barang`
+--
 
--- Tetapkan zona waktu sesi saat menjalankan skrip.
-SET time_zone = '+09:00';
-
--- =============================================================
--- 1. PENGGUNA
--- Menggabungkan Admin dan Kasir dalam satu tabel.
--- Contoh ID: S11, K001, K002.
--- =============================================================
-CREATE TABLE IF NOT EXISTS pengguna (
-    id_pengguna       VARCHAR(20)  NOT NULL,
-    username          VARCHAR(50)  NOT NULL,
-    nama_pengguna     VARCHAR(100) NOT NULL,
-    password_hash     VARCHAR(255) NOT NULL,
-    role              ENUM('admin', 'kasir') NOT NULL,
-    status_aktif      TINYINT(1) NOT NULL DEFAULT 1,
-    created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                                    ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id_pengguna),
-    UNIQUE KEY uq_pengguna_username (username),
-    KEY idx_pengguna_role_status (role, status_aktif)
+DROP TABLE IF EXISTS `barang`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `barang` (
+  `kode_barang` char(6) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `id_kategori` int unsigned DEFAULT NULL,
+  `nama_barang` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `merek` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `spesifikasi` text COLLATE utf8mb4_unicode_ci,
+  `harga_jual` bigint unsigned NOT NULL,
+  `stok` int unsigned NOT NULL DEFAULT '0',
+  `foto` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status_aktif` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`kode_barang`),
+  KEY `idx_barang_kategori_status` (`id_kategori`,`status_aktif`),
+  KEY `idx_barang_nama` (`nama_barang`),
+  KEY `idx_barang_merek` (`merek`),
+  KEY `idx_barang_status_stok` (`status_aktif`,`stok`),
+  CONSTRAINT `fk_barang_kategori` FOREIGN KEY (`id_kategori`) REFERENCES `kategori` (`id_kategori`) ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- =============================================================
--- 2. KATEGORI
--- Satu produk memiliki maksimal satu kategori.
--- id_kategori pada tabel barang boleh NULL.
--- =============================================================
-CREATE TABLE IF NOT EXISTS kategori (
-    id_kategori       INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    nama_kategori     VARCHAR(100) NOT NULL,
-    status_aktif      TINYINT(1) NOT NULL DEFAULT 1,
-    created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                                    ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id_kategori),
-    UNIQUE KEY uq_kategori_nama (nama_kategori),
-    KEY idx_kategori_status (status_aktif)
+--
+-- Dumping data for table `barang`
+--
+
+LOCK TABLES `barang` WRITE;
+/*!40000 ALTER TABLE `barang` DISABLE KEYS */;
+INSERT INTO `barang` VALUES ('221468',3,'Printer Epson L121','EPSON','PRINT ONLY',1780000,9,NULL,1,'2026-12-13 12:22:01','2026-12-14 01:40:32'),('336030',4,'Headset USB','Generic','Headset dengan mikrofon',125000,10,NULL,1,'2026-12-14 01:04:06','2026-12-14 01:04:06'),('470359',4,'Keyboard USB Standard','Generic','Keyboard USB kabel',75000,15,NULL,1,'2026-12-14 01:02:40','2026-12-14 01:02:40'),('877144',1,'Notebook ASUS V3607VU','ASUS','C7-240H, 16, 512, RTX4050, W+C',16800000,8,NULL,1,'2026-12-12 20:23:48','2026-12-14 01:40:32'),('941506',7,'Flashdisk 32GB',NULL,'USB Flash Drive 32GB',65000,15,NULL,1,'2026-12-14 01:04:41','2026-12-14 01:04:41'),('947211',6,'Xiaomi Mi WiFi Range Extender AC1200','Xiaomi','WiFi Range Extender AC1200',360000,19,NULL,1,'2026-12-14 00:59:11','2026-12-14 01:40:32'),('948467',4,'Mouse USB Optical','Generic','Optical USB Wired',45000,20,NULL,1,'2026-12-14 01:03:36','2026-12-14 01:03:36');
+/*!40000 ALTER TABLE `barang` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `detail_transaksi`
+--
+
+DROP TABLE IF EXISTS `detail_transaksi`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `detail_transaksi` (
+  `id_detail` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `no_nota` char(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_barang` char(6) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nomor_urut` smallint unsigned NOT NULL,
+  `nama_barang_nota` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `qty` int unsigned NOT NULL,
+  `harga_unit` bigint unsigned NOT NULL,
+  `subtotal` bigint unsigned NOT NULL,
+  PRIMARY KEY (`id_detail`),
+  UNIQUE KEY `uq_detail_nota_barang` (`no_nota`,`kode_barang`),
+  UNIQUE KEY `uq_detail_nota_urutan` (`no_nota`,`nomor_urut`),
+  KEY `idx_detail_kode_barang` (`kode_barang`),
+  CONSTRAINT `fk_detail_barang` FOREIGN KEY (`kode_barang`) REFERENCES `barang` (`kode_barang`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_detail_transaksi` FOREIGN KEY (`no_nota`) REFERENCES `transaksi` (`no_nota`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_detail_qty_positif` CHECK ((`qty` > 0)),
+  CONSTRAINT `chk_detail_subtotal` CHECK ((`subtotal` = (`qty` * `harga_unit`)))
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `detail_transaksi`
+--
+
+LOCK TABLES `detail_transaksi` WRITE;
+/*!40000 ALTER TABLE `detail_transaksi` DISABLE KEYS */;
+INSERT INTO `detail_transaksi` VALUES (1,'2612-21117','877144',1,'Notebook ASUS V3607VU',1,16800000,16800000),(2,'2612-14970','877144',1,'Notebook ASUS V3607VU',1,16800000,16800000),(3,'2612-14970','221468',2,'Printer Epson L121',1,1780000,1780000),(4,'2612-14970','947211',3,'Xiaomi Mi WiFi Range Extender AC1200',1,360000,360000);
+/*!40000 ALTER TABLE `detail_transaksi` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `kategori`
+--
+
+DROP TABLE IF EXISTS `kategori`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `kategori` (
+  `id_kategori` int unsigned NOT NULL AUTO_INCREMENT,
+  `nama_kategori` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status_aktif` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_kategori`),
+  UNIQUE KEY `uq_kategori_nama` (`nama_kategori`),
+  KEY `idx_kategori_status` (`status_aktif`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `kategori`
+--
+
+LOCK TABLES `kategori` WRITE;
+/*!40000 ALTER TABLE `kategori` DISABLE KEYS */;
+INSERT INTO `kategori` VALUES (1,'Laptop / Notebook',1,'2026-12-12 13:49:22','2026-12-12 13:49:22'),(2,'Komputer / PC',1,'2026-12-12 13:49:22','2026-12-12 13:49:22'),(3,'Printer',1,'2026-12-12 13:49:22','2026-12-12 13:49:22'),(4,'Aksesoris',1,'2026-12-12 13:49:22','2026-12-12 13:49:22'),(5,'Komponen Komputer',1,'2026-12-12 13:49:22','2026-12-12 13:49:22'),(6,'Jaringan',1,'2026-12-12 13:49:22','2026-12-12 13:49:22'),(7,'Penyimpanan',1,'2026-12-12 13:49:22','2026-12-12 13:49:22'),(8,'Lain-lain',1,'2026-12-12 13:49:22','2026-12-12 13:49:22');
+/*!40000 ALTER TABLE `kategori` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pengaturan_toko`
+--
+
+DROP TABLE IF EXISTS `pengaturan_toko`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pengaturan_toko` (
+  `id_pengaturan` tinyint unsigned NOT NULL,
+  `nama_toko` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `logo` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `telepon` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `whatsapp` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `instagram` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `alamat` text COLLATE utf8mb4_unicode_ci,
+  `zona_waktu` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Asia/Jayapura',
+  `pesan_layanan` text COLLATE utf8mb4_unicode_ci,
+  `ucapan_terima_kasih` text COLLATE utf8mb4_unicode_ci,
+  `ketentuan_retur` text COLLATE utf8mb4_unicode_ci,
+  `tanda_tangan_toko` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_pengaturan`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- =============================================================
--- 3. BARANG
--- Harga yang disimpan hanya harga_jual (tanpa harga modal).
--- Stok minimum 5 merupakan aturan aplikasi, bukan kolom per produk.
--- =============================================================
-CREATE TABLE IF NOT EXISTS barang (
-    kode_barang       CHAR(6) NOT NULL,
-    id_kategori       INT UNSIGNED NULL,
-    nama_barang       VARCHAR(200) NOT NULL,
-    merek             VARCHAR(100) NULL,
-    spesifikasi       TEXT NULL,
-    harga_jual        BIGINT UNSIGNED NOT NULL,
-    stok              INT UNSIGNED NOT NULL DEFAULT 0,
-    foto              VARCHAR(255) NULL,
-    status_aktif      TINYINT(1) NOT NULL DEFAULT 1,
-    created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                                    ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (kode_barang),
-    KEY idx_barang_kategori_status (id_kategori, status_aktif),
-    KEY idx_barang_nama (nama_barang),
-    KEY idx_barang_merek (merek),
-    KEY idx_barang_status_stok (status_aktif, stok),
-    CONSTRAINT fk_barang_kategori
-        FOREIGN KEY (id_kategori)
-        REFERENCES kategori (id_kategori)
-        ON UPDATE RESTRICT
-        ON DELETE SET NULL
+--
+-- Dumping data for table `pengaturan_toko`
+--
+
+LOCK TABLES `pengaturan_toko` WRITE;
+/*!40000 ALTER TABLE `pengaturan_toko` DISABLE KEYS */;
+INSERT INTO `pengaturan_toko` VALUES (1,'MASTER COMPUTER ID',NULL,'08XX-XXXX-XXXX','08XX-XXXX-XXXX','@mastercomputerid','info@mastercomputerid.example',NULL,'Asia/Jayapura',NULL,NULL,NULL,NULL,'2026-12-12 13:38:06','2026-12-12 13:38:06');
+/*!40000 ALTER TABLE `pengaturan_toko` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pengguna`
+--
+
+DROP TABLE IF EXISTS `pengguna`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pengguna` (
+  `id_pengguna` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `username` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nama_pengguna` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` enum('admin','kasir') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status_aktif` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_pengguna`),
+  UNIQUE KEY `uq_pengguna_username` (`username`),
+  KEY `idx_pengguna_role_status` (`role`,`status_aktif`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- =============================================================
--- 4. TRANSAKSI
--- Transaksi dicatat setelah pembayaran dikonfirmasi berhasil.
--- Pembayaran hanya tunai atau transfer.
--- =============================================================
-CREATE TABLE IF NOT EXISTS transaksi (
-    no_nota             CHAR(10) NOT NULL,
-    tanggal_transaksi   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    id_pengguna         VARCHAR(20) NOT NULL,
-    metode_pembayaran   ENUM('tunai', 'transfer') NOT NULL,
-    total_belanja       BIGINT UNSIGNED NOT NULL,
-    uang_diterima       BIGINT UNSIGNED NULL,
-    kembalian           BIGINT UNSIGNED NOT NULL DEFAULT 0,
-    status_transaksi    ENUM('berhasil', 'dibatalkan') NOT NULL DEFAULT 'berhasil',
-    dibatalkan_oleh     VARCHAR(20) NULL,
-    dibatalkan_pada     DATETIME NULL,
-    created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                                      ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (no_nota),
-    KEY idx_transaksi_tanggal (tanggal_transaksi),
-    KEY idx_transaksi_pengguna_tanggal (id_pengguna, tanggal_transaksi),
-    KEY idx_transaksi_metode_status (metode_pembayaran, status_transaksi),
-    KEY idx_transaksi_status (status_transaksi),
-    KEY idx_transaksi_dibatalkan_oleh (dibatalkan_oleh),
-    CONSTRAINT fk_transaksi_pengguna
-        FOREIGN KEY (id_pengguna)
-        REFERENCES pengguna (id_pengguna)
-        ON UPDATE RESTRICT
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_transaksi_dibatalkan_oleh
-        FOREIGN KEY (dibatalkan_oleh)
-        REFERENCES pengguna (id_pengguna)
-        ON UPDATE RESTRICT
-        ON DELETE RESTRICT,
-    CONSTRAINT chk_transaksi_total_positif
-        CHECK (total_belanja > 0),
-    CONSTRAINT chk_transaksi_pembayaran
-        CHECK (
-            (metode_pembayaran = 'tunai'
-                AND uang_diterima IS NOT NULL
-                AND uang_diterima >= total_belanja
-                AND kembalian = uang_diterima - total_belanja)
-            OR
-            (metode_pembayaran = 'transfer'
-                AND uang_diterima IS NULL
-                AND kembalian = 0)
-        ),
-    CONSTRAINT chk_transaksi_status_batal
-        CHECK (
-            (status_transaksi = 'berhasil'
-                AND dibatalkan_oleh IS NULL
-                AND dibatalkan_pada IS NULL)
-            OR
-            (status_transaksi = 'dibatalkan'
-                AND dibatalkan_oleh IS NOT NULL
-                AND dibatalkan_pada IS NOT NULL)
-        )
+--
+-- Dumping data for table `pengguna`
+--
+
+LOCK TABLES `pengguna` WRITE;
+/*!40000 ALTER TABLE `pengguna` DISABLE KEYS */;
+INSERT INTO `pengguna` VALUES ('K01','kasir1','GIbran','$2y$12$15zlPvLXZW6hN0jecK9cTOLf5aNqpRcRyVeMWa4XPpwn.B/zY3wbS','kasir',1,'2026-12-13 14:25:07','2026-12-13 14:42:13'),('S11','S11','Santoso','$2y$12$KBhSeTJsefLutVJVi2C7quaGnklUigWtdz1nvKOXrbor2LNVh.bBy','admin',1,'2026-12-12 13:49:22','2026-12-12 13:49:22');
+/*!40000 ALTER TABLE `pengguna` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `transaksi`
+--
+
+DROP TABLE IF EXISTS `transaksi`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `transaksi` (
+  `no_nota` char(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `tanggal_transaksi` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `id_pengguna` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `metode_pembayaran` enum('tunai','transfer') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `total_belanja` bigint unsigned NOT NULL,
+  `uang_diterima` bigint unsigned DEFAULT NULL,
+  `kembalian` bigint unsigned NOT NULL DEFAULT '0',
+  `status_transaksi` enum('berhasil','dibatalkan') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'berhasil',
+  `dibatalkan_oleh` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `dibatalkan_pada` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`no_nota`),
+  KEY `idx_transaksi_tanggal` (`tanggal_transaksi`),
+  KEY `idx_transaksi_pengguna_tanggal` (`id_pengguna`,`tanggal_transaksi`),
+  KEY `idx_transaksi_metode_status` (`metode_pembayaran`,`status_transaksi`),
+  KEY `idx_transaksi_status` (`status_transaksi`),
+  KEY `idx_transaksi_dibatalkan_oleh` (`dibatalkan_oleh`),
+  CONSTRAINT `fk_transaksi_dibatalkan_oleh` FOREIGN KEY (`dibatalkan_oleh`) REFERENCES `pengguna` (`id_pengguna`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_transaksi_pengguna` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id_pengguna`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_transaksi_pembayaran` CHECK ((((`metode_pembayaran` = _utf8mb4'tunai') and (`uang_diterima` is not null) and (`uang_diterima` >= `total_belanja`) and (`kembalian` = (`uang_diterima` - `total_belanja`))) or ((`metode_pembayaran` = _utf8mb4'transfer') and (`uang_diterima` is null) and (`kembalian` = 0)))),
+  CONSTRAINT `chk_transaksi_status_batal` CHECK ((((`status_transaksi` = _utf8mb4'berhasil') and (`dibatalkan_oleh` is null) and (`dibatalkan_pada` is null)) or ((`status_transaksi` = _utf8mb4'dibatalkan') and (`dibatalkan_oleh` is not null) and (`dibatalkan_pada` is not null)))),
+  CONSTRAINT `chk_transaksi_total_positif` CHECK ((`total_belanja` > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- =============================================================
--- 5. DETAIL_TRANSAKSI
--- Satu kode barang hanya muncul satu kali per nota.
--- Qty ditambah pada baris yang sama jika produk dipilih berulang.
--- =============================================================
-CREATE TABLE IF NOT EXISTS detail_transaksi (
-    id_detail           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    no_nota             CHAR(10) NOT NULL,
-    kode_barang         CHAR(6) NOT NULL,
-    nomor_urut          SMALLINT UNSIGNED NOT NULL,
-    nama_barang_nota    VARCHAR(200) NOT NULL,
-    qty                 INT UNSIGNED NOT NULL,
-    harga_unit          BIGINT UNSIGNED NOT NULL,
-    subtotal            BIGINT UNSIGNED NOT NULL,
-    PRIMARY KEY (id_detail),
-    UNIQUE KEY uq_detail_nota_barang (no_nota, kode_barang),
-    UNIQUE KEY uq_detail_nota_urutan (no_nota, nomor_urut),
-    KEY idx_detail_kode_barang (kode_barang),
-    CONSTRAINT fk_detail_transaksi
-        FOREIGN KEY (no_nota)
-        REFERENCES transaksi (no_nota)
-        ON UPDATE RESTRICT
-        ON DELETE RESTRICT,
-    CONSTRAINT fk_detail_barang
-        FOREIGN KEY (kode_barang)
-        REFERENCES barang (kode_barang)
-        ON UPDATE RESTRICT
-        ON DELETE RESTRICT,
-    CONSTRAINT chk_detail_qty_positif
-        CHECK (qty > 0),
-    CONSTRAINT chk_detail_subtotal
-        CHECK (subtotal = qty * harga_unit)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+--
+-- Dumping data for table `transaksi`
+--
 
--- =============================================================
--- 6. PENGATURAN_TOKO
--- Satu baris pengaturan awal untuk MASTER COMPUTER ID.
--- Isi kontak di bawah adalah placeholder sementara dan harus
--- diganti dengan informasi toko yang benar sebelum digunakan.
--- =============================================================
-CREATE TABLE IF NOT EXISTS pengaturan_toko (
-    id_pengaturan       TINYINT UNSIGNED NOT NULL,
-    nama_toko           VARCHAR(150) NOT NULL,
-    logo                VARCHAR(255) NULL,
-    telepon             VARCHAR(30) NULL,
-    whatsapp            VARCHAR(30) NULL,
-    instagram           VARCHAR(100) NULL,
-    email               VARCHAR(150) NULL,
-    alamat              TEXT NULL,
-    zona_waktu          VARCHAR(64) NOT NULL DEFAULT 'Asia/Jayapura',
-    pesan_layanan       TEXT NULL,
-    ucapan_terima_kasih TEXT NULL,
-    ketentuan_retur     TEXT NULL,
-    tanda_tangan_toko   VARCHAR(255) NULL,
-    created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                                      ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id_pengaturan)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+LOCK TABLES `transaksi` WRITE;
+/*!40000 ALTER TABLE `transaksi` DISABLE KEYS */;
+INSERT INTO `transaksi` VALUES ('2612-14970','2026-12-14 01:40:32','S11','tunai',18940000,20000000,1060000,'berhasil',NULL,NULL,'2026-12-14 01:40:32','2026-12-14 01:40:32'),('2612-21117','2026-12-13 13:34:35','S11','tunai',16800000,20000000,3200000,'berhasil',NULL,NULL,'2026-12-13 13:34:35','2026-12-13 13:34:35');
+/*!40000 ALTER TABLE `transaksi` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
--- Pengaturan awal. INSERT IGNORE menjaga data yang sudah diubah
--- Admin agar tidak tertimpa ketika skrip dijalankan ulang.
-INSERT IGNORE INTO pengaturan_toko (
-    id_pengaturan,
-    nama_toko,
-    telepon,
-    whatsapp,
-    instagram,
-    email,
-    zona_waktu
-) VALUES (
-    1,
-    'MASTER COMPUTER ID',
-    '08XX-XXXX-XXXX',
-    '08XX-XXXX-XXXX',
-    '@mastercomputerid',
-    'info@mastercomputerid.example',
-    'Asia/Jayapura'
-);
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- =============================================================
--- CATATAN PENERAPAN PADA APLIKASI CODEIGNITER 4
--- =============================================================
--- A. Generator no_nota:
---    Bentuk YYMM-XXXXX. Ambil tahun/bulan dari waktu WIT, buat
---    lima digit acak, lalu pastikan belum ada pada tabel transaksi.
---    PRIMARY KEY no_nota menjadi perlindungan duplikasi terakhir.
---
--- B. Saat pembayaran berhasil:
---    Dalam satu transaksi database: validasi stok, INSERT transaksi,
---    INSERT detail_transaksi, UPDATE stok barang, lalu COMMIT.
---    Jika salah satu langkah gagal, lakukan ROLLBACK.
---
--- C. Saat transaksi dibatalkan Admin:
---    Dalam satu transaksi database: pastikan status masih berhasil,
---    UPDATE status_transaksi menjadi dibatalkan, isi dibatalkan_oleh
---    dan dibatalkan_pada, kembalikan stok berdasarkan detail transaksi,
---    lalu COMMIT. Pastikan pembatalan tidak dapat diproses dua kali.
---
--- D. Laporan omzet dan transaksi berhasil harus memfilter:
---    status_transaksi = 'berhasil'. Transaksi batal tetap disimpan
---    dan dapat ditampilkan terpisah.
---
--- E. Daftar POS hanya menampilkan produk status_aktif = 1 dan stok > 0.
---    Produk nonaktif tidak ditampilkan kepada kasir.
---
--- F. Batas stok menipis ditetapkan pada aplikasi: stok BETWEEN 1 AND 5.
---    Stok habis: stok = 0. Produk nonaktif dikecualikan dari peringatan.
---
--- G. Pastikan konfigurasi timezone CodeIgniter/PHP juga menggunakan
---    Asia/Jayapura. SET time_zone di atas hanya mengatur sesi SQL ini.
---
--- H. Akun Admin awal (misalnya ID S11) belum dimasukkan karena password
---    harus dibuat sebagai password hash melalui proses setup aplikasi.
--- =============================================================
+-- Dump completed on 2026-12-18 10:58:32
